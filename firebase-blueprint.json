@@ -1,0 +1,242 @@
+{
+  "entities": {
+    "LoanRecord": {
+      "title": "Loan Record",
+      "description": "A user-owned loan application and repayment summary stored under their private user scope.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "trackingCode": {
+          "type": "string",
+          "description": "Human-readable tracking code (e.g., BDL-2026-1001)."
+        },
+        "categoryId": {
+          "type": "string",
+          "enum": ["PERSONAL", "BUSINESS", "EMERGENCY", "EDUCATION"],
+          "description": "Loan package category identifier."
+        },
+        "applicantName": {
+          "type": "string",
+          "description": "Full name of the applicant."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "description": "Applicant phone number."
+        },
+        "nidNumber": {
+          "type": "string",
+          "description": "Applicant NID number (10, 13, or 17 digits)."
+        },
+        "occupation": {
+          "type": "string",
+          "description": "Applicant occupation or business name."
+        },
+        "monthlyIncome": {
+          "type": "number",
+          "description": "Applicant monthly income in BDT."
+        },
+        "address": {
+          "type": "string",
+          "description": "Applicant current address."
+        },
+        "loanAmount": {
+          "type": "number",
+          "description": "Principal loan amount in BDT."
+        },
+        "tenureMonths": {
+          "type": "integer",
+          "description": "Loan repayment tenure in months."
+        },
+        "annualRatePercent": {
+          "type": "number",
+          "description": "Annual interest rate percentage."
+        },
+        "processingFee": {
+          "type": "number",
+          "description": "One-time processing fee in BDT."
+        },
+        "monthlyEmi": {
+          "type": "number",
+          "description": "Calculated monthly installment in BDT."
+        },
+        "totalInterest": {
+          "type": "number",
+          "description": "Total interest payable in BDT."
+        },
+        "totalPayable": {
+          "type": "number",
+          "description": "Total principal plus interest payable in BDT."
+        },
+        "paidAmount": {
+          "type": "number",
+          "description": "Cumulative amount repaid so far in BDT."
+        },
+        "disbursementMethodId": {
+          "type": "string",
+          "enum": ["BKASH", "NAGAD", "ROCKET", "BANK", "CASH"],
+          "description": "Preferred disbursement channel."
+        },
+        "disbursementAccount": {
+          "type": "string",
+          "description": "Account or mobile wallet number for disbursement."
+        },
+        "purpose": {
+          "type": "string",
+          "description": "Short purpose description."
+        },
+        "documentUri": {
+          "type": "string",
+          "description": "Optional attached document URI (omitted when absent)."
+        },
+        "statusId": {
+          "type": "string",
+          "enum": ["PENDING", "APPROVED", "PAID", "REJECTED"],
+          "description": "Current workflow status of the loan."
+        },
+        "reviewNote": {
+          "type": "string",
+          "description": "Optional approval or rejection note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp; clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "trackingCode",
+        "categoryId",
+        "applicantName",
+        "phoneNumber",
+        "nidNumber",
+        "occupation",
+        "monthlyIncome",
+        "address",
+        "loanAmount",
+        "tenureMonths",
+        "annualRatePercent",
+        "processingFee",
+        "monthlyEmi",
+        "totalInterest",
+        "totalPayable",
+        "paidAmount",
+        "disbursementMethodId",
+        "disbursementAccount",
+        "purpose",
+        "statusId",
+        "reviewNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RepaymentRecord": {
+      "title": "Repayment Record",
+      "description": "An installment repayment entry recorded under a loan document.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Denormalized Firebase Auth UID of the owner."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Repayment amount in BDT."
+        },
+        "methodId": {
+          "type": "string",
+          "enum": ["BKASH", "NAGAD", "ROCKET", "BANK", "CASH"],
+          "description": "Payment channel identifier."
+        },
+        "referenceId": {
+          "type": "string",
+          "description": "Transaction ID or note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "amount", "methodId", "referenceId", "createdAt"]
+    },
+    "CompanyProfileRecord": {
+      "title": "Company Profile Record",
+      "description": "User-editable company branding and contact details.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "companyName": {
+          "type": "string",
+          "description": "Company display name."
+        },
+        "tagline": {
+          "type": "string",
+          "description": "Short tagline shown on banners."
+        },
+        "hotline": {
+          "type": "string",
+          "description": "Hotline phone number."
+        },
+        "email": {
+          "type": "string",
+          "description": "Contact email address."
+        },
+        "officeAddress": {
+          "type": "string",
+          "description": "Office street address."
+        },
+        "businessHours": {
+          "type": "string",
+          "description": "Business hours text."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp; clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "companyName",
+        "tagline",
+        "hotline",
+        "email",
+        "officeAddress",
+        "businessHours",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/loans/{loanId}": {
+      "schema": { "$ref": "#/entities/LoanRecord" },
+      "description": "Private user-scoped loan applications."
+    },
+    "/users/{userId}/loans/{loanId}/repayments/{repaymentId}": {
+      "schema": { "$ref": "#/entities/RepaymentRecord" },
+      "description": "Installment repayment entries belonging to a specific loan."
+    },
+    "/users/{userId}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/CompanyProfileRecord" },
+      "description": "User company profile settings stored at document ID 'company'."
+    }
+  }
+}

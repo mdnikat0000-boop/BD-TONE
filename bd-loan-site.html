@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>BD LOAN SITE — লোন ম্যানেজমেন্ট অ্যাপ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary: #045E3E;
+    --primary-deep: #023B26;
+    --primary-soft: #D6F0E3;
+    --gold: #C8961E;
+    --gold-bright: #E8BE52;
+    --gold-soft: #FAEDD0;
+    --gold-text: #3B2800;
+    --bg: #F3F8F5;
+    --surface: #FFFFFF;
+    --surface-2: #EBF2EE;
+    --text: #102019;
+    --muted: #4D6257;
+    --border: #D2DDD7;
+    --danger: #BA1A1A;
+    --danger-soft: #FFE2E0;
+    --info: #004E85;
+    --info-soft: #D9EEFF;
+    --shadow: 0 6px 20px rgba(4, 94, 62, 0.08);
+    --radius: 18px;
+  }
+  [data-theme="dark"] {
+    --primary: #5ADBA4;
+    --primary-deep: #043C28;
+    --primary-soft: #0F3B2A;
+    --gold: #F0C968;
+    --gold-soft: #4A3800;
+    --gold-text: #FFE49B;
+    --bg: #0B1410;
+    --surface: #13201A;
+    --surface-2: #1B2C24;
+    --text: #E6F0EA;
+    --muted: #9EB5A9;
+    --border: #2A3D34;
+    --danger: #FF8A80;
+    --danger-soft: #4A1919;
+    --info: #8FD0FF;
+    --info-soft: #0D3554;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 84px;
+    line-height: 1.5;
+  }
+  .num { font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif; font-variant-numeric: tabular-nums; }
+  .app-shell { max-width: 680px; margin: 0 auto; padding: 14px 16px 20px; }
+  .screen { display: none; animation: fadeIn 0.22s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #023322 0%, #045E3E 58%, #0C7552 100%);
+    color: #fff;
+    border-radius: 24px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(2, 51, 34, 0.28);
+    margin-bottom: 14px;
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -45px; top: -45px;
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    border: 2px solid rgba(232, 190, 82, 0.42);
+    background: radial-gradient(circle, rgba(232,190,82,0.18), transparent 70%);
+    pointer-events: none;
+  }
+  .brand-row { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; position: relative; z-index: 1; }
+  .brand-badge {
+    width: 38px; height: 38px; border-radius: 12px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(232,190,82,0.5);
+    display: grid; place-items: center; color: var(--gold-bright); font-weight: 800; font-size: 16px;
+  }
+  .hero-label { font-size: 12.5px; color: #C9E8D9; }
+  .hero-amount { font-size: 32px; font-weight: 800; letter-spacing: -0.5px; margin: 2px 0; position: relative; z-index: 1; }
+  .hero-sub { font-size: 12.5px; color: #DFF2E8; margin-bottom: 16px; position: relative; z-index: 1; }
+  .hero-actions { display: grid; grid-template-columns: 1.2fr 1fr; gap: 10px; position: relative; z-index: 1; }
+
+  /* Buttons */
+  .btn {
+    border: none; cursor: pointer; font-family: inherit; font-weight: 700;
+    font-size: 14px; border-radius: 13px; padding: 12px 14px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: transform 0.12s ease, opacity 0.15s ease;
+    min-height: 46px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-gold { background: var(--gold-bright); color: #192405; }
+  .btn-glass { background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.38); }
+  .btn-primary { background: var(--primary); color: #fff; width: 100%; }
+  [data-theme="dark"] .btn-primary { color: #003521; }
+  .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--primary); width: 100%; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger-outline { background: transparent; color: var(--danger); border: 1.5px solid var(--danger); }
+  .btn-sm { min-height: 40px; padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+
+  /* Cards & Grid */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+  }
+  .section-head { display: flex; justify-content: space-between; align-items: center; margin: 14px 2px 10px; }
+  .section-title { font-size: 16px; font-weight: 700; }
+  .link-btn { background: none; border: none; color: var(--primary); font-family: inherit; font-weight: 700; font-size: 13.5px; cursor: pointer; padding: 6px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat-box { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px; text-align: left; }
+  .stat-val { font-size: 22px; font-weight: 800; line-height: 1.2; }
+  .stat-lbl { font-size: 12px; color: var(--muted); }
+  .pkg-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 12px; }
+  .pkg-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    padding: 14px; cursor: pointer; text-align: left; font-family: inherit; color: var(--text);
+    transition: transform 0.14s ease, border-color 0.14s ease;
+  }
+  .pkg-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .pkg-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .pkg-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; font-size: 18px; }
+  .rate-pill { font-size: 11px; font-weight: 700; background: var(--surface-2); color: var(--primary); padding: 3px 8px; border-radius: 99px; }
+  .pkg-title { font-size: 14.5px; font-weight: 700; }
+  .pkg-range { font-size: 11.5px; color: var(--muted); margin: 2px 0 8px; }
+  .pkg-cta { font-size: 12px; font-weight: 700; color: var(--primary); }
+
+  /* Due banner */
+  .due-card {
+    background: var(--gold-soft); color: var(--gold-text);
+    border-radius: 18px; padding: 14px 16px;
+    display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; margin-bottom: 14px; border: 1px solid rgba(200, 150, 30, 0.35);
+  }
+
+  /* Loan Item */
+  .loan-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 15px; margin-bottom: 11px; cursor: pointer;
+    box-shadow: var(--shadow);
+  }
+  .loan-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 12px; }
+  .loan-name { font-weight: 700; font-size: 15px; }
+  .loan-sub { font-size: 12px; color: var(--muted); }
+  .loan-metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 12px; }
+  .loan-metrics strong { display: block; font-size: 14px; color: var(--text); }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; padding: 4px 10px; border-radius: 99px; white-space: nowrap; }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge-PENDING { background: var(--gold-soft); color: var(--gold-text); }
+  .badge-APPROVED { background: var(--primary-soft); color: var(--primary); }
+  .badge-PAID { background: var(--info-soft); color: var(--info); }
+  .badge-REJECTED { background: var(--danger-soft); color: var(--danger); }
+  .progress-wrap { height: 7px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin: 12px 0 6px; }
+  .progress-bar { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.3s ease; }
+
+  /* Forms */
+  h1.page-title { font-size: 22px; font-weight: 700; margin-bottom: 2px; }
+  .page-sub { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 12px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+  .input, select, textarea {
+    width: 100%; padding: 11px 13px; border-radius: 12px;
+    border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+    font-family: inherit; font-size: 14.5px; outline: none; transition: border-color 0.15s;
+  }
+  .input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+  .err { font-size: 12px; color: var(--danger); margin-top: 4px; display: none; }
+  .err.show { display: block; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 7px 13px; border-radius: 99px; border: 1.5px solid var(--border);
+    background: var(--surface); color: var(--text); font-family: inherit;
+    font-size: 13px; font-weight: 600; cursor: pointer; min-height: 38px;
+  }
+  .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  [data-theme="dark"] .chip.active { color: #003521; }
+  .emi-banner { background: var(--primary); color: #fff; border-radius: 20px; padding: 16px 18px; margin-bottom: 14px; }
+  [data-theme="dark"] .emi-banner { color: #003521; }
+  .emi-big { font-size: 30px; font-weight: 800; }
+  .emi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; font-size: 12px; opacity: 0.92; }
+  .emi-row strong { display: block; font-size: 14px; }
+  input[type="range"] { width: 100%; accent-color: var(--primary); margin: 8px 0; }
+  .doc-preview { width: 100%; max-height: 170px; object-fit: cover; border-radius: 12px; margin-top: 8px; display: none; }
+
+  /* Calculator */
+  .donut-row { display: flex; align-items: center; justify-content: space-evenly; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
+  .legend-item { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0; }
+  table.schedule { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+  table.schedule th, table.schedule td { padding: 8px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+  table.schedule th:first-child, table.schedule td:first-child { text-align: left; }
+  table.schedule th { background: var(--primary-soft); color: var(--text); font-weight: 700; }
+
+  /* Company */
+  .company-hero {
+    background: linear-gradient(145deg, #033322, #0A5E42);
+    color: #fff; border-radius: 22px; padding: 24px 20px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 10px;
+  }
+  .info-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; }
+  .info-row:last-child { border-bottom: none; }
+  .info-lbl { color: var(--muted); }
+  .info-val { font-weight: 600; text-align: right; }
+
+  /* Empty */
+  .empty { text-align: center; padding: 28px 18px; background: var(--surface); border: 1px dashed var(--border); border-radius: 18px; color: var(--muted); }
+  .empty strong { display: block; color: var(--text); font-size: 16px; margin: 8px 0 4px; }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--surface); border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around; align-items: center;
+    padding: 6px 4px calc(8px + env(safe-area-inset-bottom));
+    z-index: 40;
+  }
+  .nav-btn {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    font-family: inherit; font-size: 11px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    padding: 5px 10px; border-radius: 12px; min-width: 58px;
+  }
+  .nav-btn .ico { font-size: 19px; line-height: 1; }
+  .nav-btn.active { color: var(--primary); background: var(--primary-soft); }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.52);
+    display: none; align-items: flex-end; justify-content: center;
+    z-index: 80; padding: 12px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface); width: 100%; max-width: 620px; max-height: 90vh;
+    overflow-y: auto; border-radius: 24px; padding: 18px;
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0.6; } to { transform: translateY(0); opacity: 1; } }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .icon-btn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font-size: 18px; display: grid; place-items: center; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%);
+    background: #102019; color: #fff; padding: 11px 18px; border-radius: 99px;
+    font-size: 13.5px; font-weight: 600; z-index: 100; display: none;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.3); max-width: 92vw; text-align: center;
+  }
+  .toast.show { display: block; animation: fadeIn 0.2s ease; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <div class="hero">
+      <div class="brand-row">
+        <div class="brand-badge">৳</div>
+        <div>
+          <div id="hero-company-name" class="num" style="font-weight:800;font-size:15px;letter-spacing:0.6px;">BD LOAN SITE</div>
+          <div id="hero-tagline" style="font-size:12px;color:#CFEADF;">সহজ ও স্বচ্ছ লোন ব্যবস্থাপনা</div>
+        </div>
+      </div>
+      <div class="hero-label">বাকি পরিশোধযোগ্য</div>
+      <div id="hero-remaining" class="hero-amount num">৳0</div>
+      <div id="hero-sub" class="hero-sub">মোট অনুমোদিত: ৳0 • পরিশোধিত: ৳0</div>
+      <div class="hero-actions">
+        <button class="btn btn-gold" onclick="openApply('PERSONAL')">＋ লোন আবেদন</button>
+        <button class="btn btn-glass" onclick="switchTab('calculator')">🧮 EMI হিসাব</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-box"><div id="stat-pending" class="stat-val num">0</div><div class="stat-lbl">অপেক্ষমাণ</div></div>
+      <div class="stat-box"><div id="stat-approved" class="stat-val num">0</div><div class="stat-lbl">চলমান লোন</div></div>
+      <div class="stat-box"><div id="stat-paid" class="stat-val num">0</div><div class="stat-lbl">পরিশোধিত</div></div>
+    </div>
+
+    <div id="next-due-slot"></div>
+
+    <div class="section-head"><div class="section-title">লোন প্যাকেজসমূহ</div></div>
+    <div id="packages-grid" class="pkg-grid"></div>
+
+    <div class="section-head">
+      <div class="section-title">সাম্প্রতিক কার্যক্রম</div>
+      <button class="link-btn" onclick="switchTab('loans')">সব দেখুন</button>
+    </div>
+    <div id="recent-loans-list"></div>
+  </section>
+
+  <!-- APPLY -->
+  <section id="screen-apply" class="screen">
+    <h1 class="page-title">নতুন লোন আবেদন</h1>
+    <p class="page-sub">BD LOAN SITE — সহজ ফর্মে আবেদন জমা দিন</p>
+
+    <div class="card">
+      <div class="card-title">প্যাকেজ নির্বাচন করুন</div>
+      <div id="apply-cat-chips" class="chips"></div>
+      <p id="apply-cat-desc" style="font-size:12.5px;color:var(--muted);margin-top:8px;"></p>
+    </div>
+
+    <div class="emi-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <div style="font-size:12px;opacity:0.85;">সম্ভাব্য মাসিক কিস্তি (EMI)</div>
+          <div id="apply-emi" class="emi-big num">৳0</div>
+        </div>
+        <span id="apply-tenure-badge" class="badge" style="background:rgba(255,255,255,0.22);color:#fff;">12 মাস</span>
+      </div>
+      <div class="emi-row">
+        <div>মোট সুদ<strong id="apply-interest" class="num">৳0</strong></div>
+        <div>মোট পরিশোধ<strong id="apply-total" class="num">৳0</strong></div>
+        <div>প্রসেসিং ফি<strong id="apply-fee" class="num">৳0</strong></div>
+      </div>
+    </div>
+
+    <form id="loan-form" onsubmit="submitLoanForm(event)" novalidate>
+      <div class="card">
+        <div class="card-title">লোনের বিবরণ</div>
+        <div class="field">
+          <label>লোনের পরিমাণ (৳)</label>
+          <input id="f-amount" type="number" class="input num" value="50000" oninput="onApplyAmountInput()">
+          <input id="f-amount-slider" type="range" min="10000" max="500000" step="1000" value="50000" oninput="onApplySliderInput()">
+          <div id="e-amount" class="err"></div>
+        </div>
+        <div class="field">
+          <label>পরিশোধের মেয়াদ</label>
+          <div id="apply-tenure-chips" class="chips"></div>
+        </div>
+        <div class="field">
+          <label>লোনের উদ্দেশ্য (সংক্ষিপ্ত)</label>
+          <input id="f-purpose" type="text" class="input" placeholder="যেমন: ব্যবসা সম্প্রসারণ বা চিকিৎসা">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">আবেদনকারীর তথ্য</div>
+        <div class="field">
+          <label>পূর্ণ নাম *</label>
+          <input id="f-name" type="text" class="input" placeholder="আবেদনকারীর পূর্ণ নাম">
+          <div id="e-name" class="err">পূর্ণ নাম লিখুন</div>
+        </div>
+        <div class="field">
+          <label>মোবাইল নম্বর (01XXXXXXXXX) *</label>
+          <input id="f-phone" type="tel" maxlength="11" class="input num" placeholder="017XXXXXXXX">
+          <div id="e-phone" class="err">সঠিক ১১ ডিজিটের মোবাইল নম্বর দিন (01…)</div>
+        </div>
+        <div class="field">
+          <label>এনআইডি (NID) নম্বর *</label>
+          <input id="f-nid" type="tel" maxlength="17" class="input num" placeholder="১০, ১৩ বা ১৭ ডিজিট">
+          <div id="e-nid" class="err">সঠিক ১০, ১৩ বা ১৭ ডিজিটের NID নম্বর দিন</div>
+        </div>
+        <div class="field">
+          <label>পেশা বা প্রতিষ্ঠানের নাম</label>
+          <input id="f-occupation" type="text" class="input" placeholder="চাকরি / ব্যবসা">
+        </div>
+        <div class="field">
+          <label>মাসিক আয় (৳) *</label>
+          <input id="f-income" type="number" class="input num" placeholder="যেমন: 30000">
+          <div id="e-income" class="err">সঠিক মাসিক আয় লিখুন (কমপক্ষে ৳1,000)</div>
+        </div>
+        <div class="field">
+          <label>বর্তমান ঠিকানা *</label>
+          <textarea id="f-address" rows="2" class="input" placeholder="বাসা, এলাকা, জেলা"></textarea>
+          <div id="e-address" class="err">বর্তমান ঠিকানা লিখুন</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">টাকা গ্রহণের মাধ্যম ও ডকুমেন্ট</div>
+        <div class="field">
+          <div id="apply-method-chips" class="chips"></div>
+        </div>
+        <div class="field">
+          <label id="f-account-label">bKash নম্বর *</label>
+          <input id="f-account" type="text" class="input" placeholder="অ্যাকাউন্ট / মোবাইল নম্বর">
+          <div id="e-account" class="err">টাকা গ্রহণের অ্যাকাউন্ট নম্বর দিন</div>
+        </div>
+        <div class="field">
+          <label>NID / ডকুমেন্ট ছবি (ঐচ্ছিক)</label>
+          <input id="f-doc" type="file" accept="image/*" class="input" onchange="previewDoc(event)">
+          <img id="f-doc-preview" class="doc-preview" alt="সংযুক্ত ডকুমেন্ট">
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary">✓ আবেদন জমা দিন</button>
+    </form>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section id="screen-calculator" class="screen">
+    <h1 class="page-title">EMI ক্যালকুলেটর</h1>
+    <p class="page-sub">লোন নেওয়ার আগেই মাসিক কিস্তি ও মোট সুদের হিসাব জানুন</p>
+
+    <div class="card" style="text-align:center;">
+      <div style="font-size:13px;color:var(--muted);">মাসিক কিস্তি (EMI)</div>
+      <div id="calc-emi" class="num" style="font-size:34px;font-weight:800;color:var(--primary);">৳0</div>
+      <div class="donut-row">
+        <svg id="calc-donut" width="144" height="144" viewBox="0 0 144 144">
+          <circle cx="72" cy="72" r="56" fill="none" stroke="var(--surface-2)" stroke-width="18"></circle>
+          <circle id="donut-interest" cx="72" cy="72" r="56" fill="none" stroke="var(--gold)" stroke-width="18" transform="rotate(-90 72 72)"></circle>
+          <circle id="donut-principal" cx="72" cy="72" r="56" fill="none" stroke="var(--primary)" stroke-width="18" transform="rotate(-90 72 72)"></circle>
+          <text id="donut-pct" x="72" y="70" text-anchor="middle" fill="var(--text)" font-size="20" font-weight="800" class="num">89%</text>
+          <text x="72" y="88" text-anchor="middle" fill="var(--muted)" font-size="11">মূল টাকা</text>
+        </svg>
+        <div style="text-align:left;">
+          <div class="legend-item"><span class="dot" style="background:var(--primary)"></span><div><div style="font-size:11.5px;color:var(--muted)">মূল টাকা</div><strong id="calc-principal" class="num">৳1,00,000</strong></div></div>
+          <div class="legend-item"><span class="dot" style="background:var(--gold)"></span><div><div style="font-size:11.5px;color:var(--muted)">মোট সুদ</div><strong id="calc-interest" class="num">৳0</strong></div></div>
+          <div class="legend-item"><span class="dot" style="background:#3F7868"></span><div><div style="font-size:11.5px;color:var(--muted)">মোট পরিশোধ</div><strong id="calc-total" class="num">৳0</strong></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;"><label>লোনের পরিমাণ</label><strong id="calc-amt-lbl" class="num" style="color:var(--primary)">৳1,00,000</strong></div>
+        <input id="c-amount" type="range" min="10000" max="2000000" step="5000" value="100000" oninput="updateCalculator()">
+      </div>
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;"><label>বার্ষিক সুদের হার</label><strong id="calc-rate-lbl" class="num" style="color:var(--primary)">12%</strong></div>
+        <input id="c-rate" type="range" min="6" max="24" step="0.5" value="12" oninput="updateCalculator()">
+      </div>
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;"><label>পরিশোধের মেয়াদ</label><strong id="calc-tenure-lbl" class="num" style="color:var(--primary)">12 মাস</strong></div>
+        <input id="c-tenure" type="range" min="3" max="60" step="1" value="12" oninput="updateCalculator()">
+      </div>
+      <button class="btn btn-primary" onclick="applyFromCalculator()">এই হিসাবে আবেদন করুন →</button>
+    </div>
+
+    <button class="btn btn-outline" onclick="toggleSchedule()">মাসওয়ারি পরিশোধের সূচি দেখুন</button>
+    <div id="schedule-wrap" class="card" style="display:none;margin-top:12px;overflow-x:auto;">
+      <table class="schedule">
+        <thead><tr><th>মাস</th><th>মূল</th><th>সুদ</th><th>বাকি</th></tr></thead>
+        <tbody id="schedule-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- LOANS -->
+  <section id="screen-loans" class="screen">
+    <h1 class="page-title">লোন আবেদন ও কিস্তি</h1>
+    <div class="field" style="margin-top:10px;">
+      <input id="loans-search" type="search" class="input" placeholder="নাম, মোবাইল বা ট্র্যাকিং কোড খুঁজুন..." oninput="renderLoans()">
+    </div>
+    <div id="loans-filter-chips" class="chips" style="margin-bottom:12px;"></div>
+    <div id="loans-list"></div>
+  </section>
+
+  <!-- COMPANY -->
+  <section id="screen-company" class="screen">
+    <h1 class="page-title">কোম্পানি প্রোফাইল ও সেটিংস</h1>
+    <div class="company-hero">
+      <div>
+        <div id="comp-name" class="num" style="font-size:24px;font-weight:800;">BD LOAN SITE</div>
+        <div id="comp-tagline" style="font-size:13.5px;color:#D4EFE2;">সহজ ও স্বচ্ছ লোন ব্যবস্থাপনা</div>
+      </div>
+      <button class="btn btn-sm btn-gold" onclick="openCompanyEdit()">✎ সম্পাদনা</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">পোর্টফোলিও সারসংক্ষেপ</div>
+      <div class="stats-grid" style="margin-bottom:0;">
+        <div><div id="cp-total" class="stat-val num">0</div><div class="stat-lbl">মোট আবেদন</div></div>
+        <div><div id="cp-disbursed" class="stat-val num" style="font-size:16px;">৳0</div><div class="stat-lbl">মোট বিতরণ</div></div>
+        <div><div id="cp-collected" class="stat-val num" style="font-size:16px;">৳0</div><div class="stat-lbl">মোট আদায়</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">যোগাযোগের তথ্য</div>
+      <div class="info-row"><span class="info-lbl">হটলাইন</span><span id="comp-hotline" class="info-val num">+880 1700-000000</span></div>
+      <div class="info-row"><span class="info-lbl">ইমেইল</span><span id="comp-email" class="info-val">support@bdloansite.com</span></div>
+      <div class="info-row"><span class="info-lbl">ঠিকানা</span><span id="comp-address" class="info-val">মতিঝিল বাণিজ্যিক এলাকা, ঢাকা-১০০০</span></div>
+      <div class="info-row"><span class="info-lbl">কর্মঘণ্টা</span><span id="comp-hours" class="info-val">রবি – বৃহঃ, সকাল ৯:৩০ – সন্ধ্যা ৬:০০</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+        <a id="call-link" class="btn btn-primary" href="tel:+8801700000000" style="text-decoration:none;">📞 কল করুন</a>
+        <a id="email-link" class="btn btn-outline" href="mailto:support@bdloansite.com" style="text-decoration:none;">✉ ইমেইল</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">অ্যাপের থিম</div>
+      <div class="chips">
+        <button class="chip" id="theme-light" onclick="setTheme('light')">☀ লাইট</button>
+        <button class="chip" id="theme-dark" onclick="setTheme('dark')">🌙 ডার্ক</button>
+      </div>
+    </div>
+
+    <div class="card" style="font-size:12.5px;color:var(--muted);">
+      <strong style="color:var(--text);">শর্তাবলি ও ডেটা সংরক্ষণ:</strong> বার্ষিক সুদের হার ৯%–১২%, মেয়াদ ৩–৪৮ মাস, প্রসেসিং ফি ০.৫%–১%। সকল আবেদন ও কিস্তির তথ্য বর্তমানে আপনার ব্রাউজারেই (localStorage) নিরাপদভাবে সংরক্ষিত থাকে।
+    </div>
+  </section>
+</div>
+
+<!-- Loan Detail Modal -->
+<div id="detail-modal" class="modal-bg" onclick="if(event.target===this) closeModal('detail-modal')">
+  <div class="modal" id="detail-modal-body"></div>
+</div>
+
+<!-- Company Edit Modal -->
+<div id="company-modal" class="modal-bg" onclick="if(event.target===this) closeModal('company-modal')">
+  <div class="modal">
+    <div class="modal-head"><h3>কোম্পানির তথ্য সম্পাদনা</h3><button class="icon-btn" onclick="closeModal('company-modal')">✕</button></div>
+    <div class="field"><label>কোম্পানির নাম</label><input id="ce-name" class="input"></div>
+    <div class="field"><label>ট্যাগলাইন</label><input id="ce-tagline" class="input"></div>
+    <div class="field"><label>হটলাইন নম্বর</label><input id="ce-hotline" class="input"></div>
+    <div class="field"><label>ইমেইল</label><input id="ce-email" class="input"></div>
+    <div class="field"><label>অফিসের ঠিকানা</label><input id="ce-address" class="input"></div>
+    <div class="field"><label>কর্মঘণ্টা</label><input id="ce-hours" class="input"></div>
+    <button class="btn btn-primary" onclick="saveCompanyEdit()">সংরক্ষণ করুন</button>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span class="ico">⌂</span>হোম</button>
+  <button class="nav-btn" data-tab="apply" onclick="switchTab('apply')"><span class="ico">📝</span>আবেদন</button>
+  <button class="nav-btn" data-tab="calculator" onclick="switchTab('calculator')"><span class="ico">🧮</span>হিসাব</button>
+  <button class="nav-btn" data-tab="loans" onclick="switchTab('loans')"><span class="ico">💼</span>লোন</button>
+  <button class="nav-btn" data-tab="company" onclick="switchTab('company')"><span class="ico">🏢</span>কোম্পানি</button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const CATEGORIES = {
+  PERSONAL:  { id: 'PERSONAL',  title: 'ব্যক্তিগত লোন', sub: 'ব্যক্তিগত বা পারিবারিক প্রয়োজনে দ্রুত অর্থায়ন', min: 10000, max: 500000,  rate: 12.0, fee: 1.0,  maxM: 36, icon: '👤' },
+  BUSINESS:  { id: 'BUSINESS',  title: 'ব্যবসা লোন',    sub: 'দোকান, এসএমই ও নতুন ব্যবসার মূলধন সম্প্রসারণ', min: 50000, max: 2000000, rate: 11.5, fee: 1.0,  maxM: 48, icon: '💼' },
+  EMERGENCY: { id: 'EMERGENCY', title: 'জরুরি লোন',    sub: 'চিকিৎসা বা জরুরি খরচে সহজ শর্তে দ্রুত সমাধান',  min: 5000,  max: 200000,  rate: 10.5, fee: 0.75, maxM: 24, icon: '🏥' },
+  EDUCATION: { id: 'EDUCATION', title: 'শিক্ষা লোন',    sub: 'টিউশন ফি, ভর্তি ও উচ্চশিক্ষার জন্য সহায়ক লোন', min: 15000, max: 800000,  rate: 9.0,  fee: 0.5,  maxM: 48, icon: '🎓' }
+};
+const STATUS_LABELS = { PENDING: 'অপেক্ষমাণ', APPROVED: 'অনুমোদিত', PAID: 'পরিশোধিত', REJECTED: 'বাতিল' };
+const METHODS = [
+  { id: 'BKASH', label: 'bKash' }, { id: 'NAGAD', label: 'Nagad' },
+  { id: 'ROCKET', label: 'Rocket' }, { id: 'BANK', label: 'ব্যাংক' }, { id: 'CASH', label: 'নগদ' }
+];
+const STORAGE_KEYS = { loans: 'bd_loan_site_loans_v1', company: 'bd_loan_site_company_v1', theme: 'bd_loan_site_theme_v1' };
+
+let loans = loadJSON(STORAGE_KEYS.loans, []);
+let company = loadJSON(STORAGE_KEYS.company, {
+  name: 'BD LOAN SITE', tagline: 'সহজ ও স্বচ্ছ লোন ব্যবস্থাপনা',
+  hotline: '+880 1700-000000', email: 'support@bdloansite.com',
+  address: 'মতিঝিল বাণিজ্যিক এলাকা, ঢাকা-১০০০', hours: 'রবি – বৃহঃ, সকাল ৯:৩০ – সন্ধ্যা ৬:০০'
+});
+let state = { cat: 'PERSONAL', tenure: 12, method: 'BKASH', docDataUrl: null, filter: 'ALL', showSchedule: false };
+
+function loadJSON(key, fallback) {
+  try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; }
+}
+function saveLoans() { localStorage.setItem(STORAGE_KEYS.loans, JSON.stringify(loans)); }
+function saveCompany() { localStorage.setItem(STORAGE_KEYS.company, JSON.stringify(company)); }
+
+function fmtBdt(n) {
+  const neg = n < 0;
+  const s = Math.round(Math.abs(n)).toString();
+  let grouped = s;
+  if (s.length > 3) {
+    const last3 = s.slice(-3);
+    let rest = s.slice(0, -3);
+    const parts = [];
+    while (rest.length > 2) { parts.unshift(rest.slice(-2)); rest = rest.slice(0, -2); }
+    if (rest) parts.unshift(rest);
+    grouped = parts.join(',') + ',' + last3;
+  }
+  return (neg ? '-৳' : '৳') + grouped;
+}
+function calcEmi(p, rate, months, feePct = 1) {
+  const mr = rate / 12 / 100;
+  const emi = mr === 0 ? p / months : (p * mr * Math.pow(1 + mr, months)) / (Math.pow(1 + mr, months) - 1);
+  const rounded = Math.round(emi);
+  const total = rounded * months;
+  return { emi: rounded, total, interest: Math.max(0, total - p), fee: Math.round(p * feePct / 100) };
+}
+function esc(str) {
+  return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function fmtDate(ms) {
+  return new Date(ms).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+/* Navigation */
+function switchTab(tab) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (tab === 'home') renderHome();
+  if (tab === 'apply') renderApplyControls();
+  if (tab === 'calculator') updateCalculator();
+  if (tab === 'loans') renderLoans();
+  if (tab === 'company') renderCompany();
+}
+
+/* Home */
+function renderHome() {
+  document.getElementById('hero-company-name').textContent = company.name;
+  document.getElementById('hero-tagline').textContent = company.tagline;
+  const approvedOrPaid = loans.filter(l => l.status === 'APPROVED' || l.status === 'PAID');
+  const active = loans.filter(l => l.status === 'APPROVED' && (l.totalPayable - l.paidAmount) > 0);
+  const totalBorrowed = approvedOrPaid.reduce((s, l) => s + l.loanAmount, 0);
+  const totalPaid = approvedOrPaid.reduce((s, l) => s + l.paidAmount, 0);
+  const remaining = active.reduce((s, l) => s + Math.max(0, l.totalPayable - l.paidAmount), 0);
+
+  document.getElementById('hero-remaining').textContent = fmtBdt(remaining);
+  document.getElementById('hero-sub').textContent = `মোট অনুমোদিত: ${fmtBdt(totalBorrowed)} • পরিশোধিত: ${fmtBdt(totalPaid)}`;
+  document.getElementById('stat-pending').textContent = loans.filter(l => l.status === 'PENDING').length;
+  document.getElementById('stat-approved').textContent = loans.filter(l => l.status === 'APPROVED').length;
+  document.getElementById('stat-paid').textContent = loans.filter(l => l.status === 'PAID').length;
+
+  const dueSlot = document.getElementById('next-due-slot');
+  if (active.length) {
+    const next = active[active.length - 1];
+    const amt = Math.min(next.monthlyEmi, Math.max(0, next.totalPayable - next.paidAmount));
+    dueSlot.innerHTML = `<div class="due-card" onclick="openLoanDetail(${next.id})"><div><div style="font-size:11.5px;font-weight:700;opacity:0.8;">পরবর্তী কিস্তির তথ্য</div><div style="font-weight:700;">${esc(next.applicantName)} • ${esc(next.trackingCode)}</div></div><strong class="num" style="font-size:18px;">${fmtBdt(amt)}</strong></div>`;
+  } else dueSlot.innerHTML = '';
+
+  document.getElementById('packages-grid').innerHTML = Object.values(CATEGORIES).map(c => `
+    <button class="pkg-card" onclick="openApply('${c.id}')">
+      <div class="pkg-top"><span class="pkg-icon">${c.icon}</span><span class="rate-pill">${c.rate}% বার্ষিক</span></div>
+      <div class="pkg-title">${c.title}</div>
+      <div class="pkg-range num">${fmtBdt(c.min)} – ${fmtBdt(c.max)}</div>
+      <div class="pkg-cta">আবেদন করুন →</div>
+    </button>`).join('');
+
+  const recentEl = document.getElementById('recent-loans-list');
+  if (!loans.length) {
+    recentEl.innerHTML = `<div class="empty"><div style="font-size:34px;">🏦</div><strong>কোনো লোন আবেদন নেই</strong>উপরের প্যাকেজ থেকে বেছে নিয়ে আপনার প্রথম লোন আবেদন জমা দিন।<br><button class="link-btn" style="margin-top:8px;" onclick="openApply('PERSONAL')">এখনই আবেদন করুন</button></div>`;
+  } else {
+    recentEl.innerHTML = loans.slice(0, 4).map(loanCardHtml).join('');
+  }
+}
+
+function loanCardHtml(l) {
+  const cat = CATEGORIES[l.categoryId] || CATEGORIES.PERSONAL;
+  const rem = Math.max(0, l.totalPayable - l.paidAmount);
+  const pct = l.totalPayable > 0 ? Math.min(100, Math.round(l.paidAmount / l.totalPayable * 100)) : 0;
+  const showProg = l.status === 'APPROVED' || l.status === 'PAID';
+  return `<div class="loan-card" onclick="openLoanDetail(${l.id})">
+    <div class="loan-top">
+      <div><div class="loan-name">${esc(l.applicantName)}</div><div class="loan-sub">${cat.title} • <span class="num">${esc(l.trackingCode)}</span></div></div>
+      <span class="badge badge-${l.status}">${STATUS_LABELS[l.status]}</span>
+    </div>
+    <div class="loan-metrics">
+      <div>লোনের পরিমাণ<strong class="num">${fmtBdt(l.loanAmount)}</strong></div>
+      <div style="text-align:center;">মাসিক কিস্তি<strong class="num" style="color:var(--primary)">${fmtBdt(l.monthlyEmi)}</strong></div>
+      <div style="text-align:right;">মেয়াদ<strong>${l.tenureMonths} মাস</strong></div>
+    </div>
+    ${showProg ? `<div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div><div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);"><span>পরিশোধ: ${fmtBdt(l.paidAmount)}</span><strong style="color:var(--text);">বাকি: ${fmtBdt(rem)}</strong></div>` : ''}
+  </div>`;
+}
+
+/* Apply */
+function openApply(catId, amt, tenure) {
+  state.cat = catId || 'PERSONAL';
+  const c = CATEGORIES[state.cat];
+  const amountInput = document.getElementById('f-amount');
+  const targetAmt = amt ? Math.min(c.max, Math.max(c.min, amt)) : Math.max(c.min, Math.min(50000, c.max));
+  amountInput.value = targetAmt;
+  state.tenure = tenure ? Math.min(c.maxM, Math.max(3, tenure)) : 12;
+  switchTab('apply');
+}
+
+function renderApplyControls() {
+  const c = CATEGORIES[state.cat];
+  document.getElementById('apply-cat-chips').innerHTML = Object.values(CATEGORIES).map(cat =>
+    `<button type="button" class="chip ${state.cat === cat.id ? 'active' : ''}" onclick="selectApplyCat('${cat.id}')">${cat.icon} ${cat.title}</button>`
+  ).join('');
+  document.getElementById('apply-cat-desc').textContent = `${c.sub} • বার্ষিক সুদ ${c.rate}% • প্রসেসিং ফি ${c.fee}%`;
+  const slider = document.getElementById('f-amount-slider');
+  slider.min = c.min; slider.max = c.max;
+  let amt = Number(document.getElementById('f-amount').value) || c.min;
+  amt = Math.min(c.max, Math.max(c.min, amt));
+  slider.value = amt;
+  document.getElementById('f-amount').value = amt;
+
+  const tenures = [3,6,12,18,24,36,48].filter(m => m <= c.maxM);
+  if (!tenures.includes(state.tenure)) state.tenure = tenures[Math.min(2, tenures.length - 1)];
+  document.getElementById('apply-tenure-chips').innerHTML = tenures.map(m =>
+    `<button type="button" class="chip ${state.tenure === m ? 'active' : ''}" onclick="state.tenure=${m};renderApplyControls()">${m} মাস</button>`
+  ).join('');
+
+  document.getElementById('apply-method-chips').innerHTML = METHODS.slice(0,4).map(m =>
+    `<button type="button" class="chip ${state.method === m.id ? 'active' : ''}" onclick="state.method='${m.id}';renderApplyControls()">${m.label}</button>`
+  ).join('');
+  document.getElementById('f-account-label').textContent = state.method === 'BANK' ? 'ব্যাংক নাম ও অ্যাকাউন্ট নম্বর *' : `${METHODS.find(m=>m.id===state.method).label} নম্বর *`;
+
+  const res = calcEmi(amt, c.rate, state.tenure, c.fee);
+  document.getElementById('apply-emi').textContent = fmtBdt(res.emi);
+  document.getElementById('apply-tenure-badge').textContent = `${state.tenure} মাস`;
+  document.getElementById('apply-interest').textContent = fmtBdt(res.interest);
+  document.getElementById('apply-total').textContent = fmtBdt(res.total);
+  document.getElementById('apply-fee').textContent = fmtBdt(res.fee);
+}
+function selectApplyCat(id) { state.cat = id; renderApplyControls(); }
+function onApplyAmountInput() {
+  const c = CATEGORIES[state.cat];
+  const v = Number(document.getElementById('f-amount').value) || 0;
+  document.getElementById('f-amount-slider').value = Math.min(c.max, Math.max(c.min, v));
+  const res = calcEmi(Math.min(c.max, Math.max(c.min, v)), c.rate, state.tenure, c.fee);
+  document.getElementById('apply-emi').textContent = fmtBdt(res.emi);
+  document.getElementById('apply-interest').textContent = fmtBdt(res.interest);
+  document.getElementById('apply-total').textContent = fmtBdt(res.total);
+  document.getElementById('apply-fee').textContent = fmtBdt(res.fee);
+}
+function onApplySliderInput() {
+  document.getElementById('f-amount').value = document.getElementById('f-amount-slider').value;
+  onApplyAmountInput();
+}
+function previewDoc(e) {
+  const file = e.target.files[0];
+  const img = document.getElementById('f-doc-preview');
+  if (!file) { state.docDataUrl = null; img.style.display = 'none'; return; }
+  const reader = new FileReader();
+  reader.onload = ev => { state.docDataUrl = ev.target.result; img.src = state.docDataUrl; img.style.display = 'block'; };
+  reader.readAsDataURL(file);
+}
+function setErr(id, show, msg) {
+  const el = document.getElementById(id);
+  if (msg) el.textContent = msg;
+  el.classList.toggle('show', !!show);
+  return !!show;
+}
+function submitLoanForm(e) {
+  e.preventDefault();
+  const c = CATEGORIES[state.cat];
+  const amt = Number(document.getElementById('f-amount').value) || 0;
+  const name = document.getElementById('f-name').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const nid = document.getElementById('f-nid').value.trim();
+  const income = Number(document.getElementById('f-income').value) || 0;
+  const address = document.getElementById('f-address').value.trim();
+  const account = document.getElementById('f-account').value.trim();
+
+  let bad = false;
+  bad |= setErr('e-amount', amt < c.min || amt > c.max, `সীমা: ${fmtBdt(c.min)} – ${fmtBdt(c.max)}`);
+  bad |= setErr('e-name', name.length < 2);
+  bad |= setErr('e-phone', !/^01[3-9]\d{8}$/.test(phone));
+  bad |= setErr('e-nid', ![10,13,17].includes(nid.length) || !/^\d+$/.test(nid));
+  bad |= setErr('e-income', income < 1000);
+  bad |= setErr('e-address', address.length < 4);
+  bad |= setErr('e-account', account.length < 5);
+  if (bad) { toast('অনুগ্রহ করে চিহ্নিত তথ্যগুলো সঠিকভাবে পূরণ করুন'); return; }
+
+  const res = calcEmi(amt, c.rate, state.tenure, c.fee);
+  const year = new Date().getFullYear();
+  loans.unshift({
+    id: Date.now(), trackingCode: `BDL-${year}-${1001 + loans.length}`,
+    categoryId: c.id, applicantName: name, phoneNumber: phone, nidNumber: nid,
+    occupation: document.getElementById('f-occupation').value.trim() || 'উল্লেখ নেই',
+    monthlyIncome: income, address, loanAmount: amt, tenureMonths: state.tenure,
+    annualRatePercent: c.rate, processingFee: res.fee, monthlyEmi: res.emi,
+    totalInterest: res.interest, totalPayable: res.total, paidAmount: 0,
+    method: state.method, account, purpose: document.getElementById('f-purpose').value.trim() || c.title,
+    documentUri: state.docDataUrl, status: 'PENDING', reviewNote: '', createdAt: Date.now(), repayments: []
+  });
+  saveLoans();
+  e.target.reset();
+  state.docDataUrl = null;
+  document.getElementById('f-doc-preview').style.display = 'none';
+  state.filter = 'ALL';
+  toast('আবেদন সফলভাবে জমা হয়েছে!');
+  switchTab('loans');
+}
+
+/* Calculator */
+function updateCalculator() {
+  const amt = Number(document.getElementById('c-amount').value);
+  const rate = Number(document.getElementById('c-rate').value);
+  const months = Number(document.getElementById('c-tenure').value);
+  const res = calcEmi(amt, rate, months);
+  document.getElementById('calc-amt-lbl').textContent = fmtBdt(amt);
+  document.getElementById('calc-rate-lbl').textContent = rate + '%';
+  document.getElementById('calc-tenure-lbl').textContent = months + ' মাস';
+  document.getElementById('calc-emi').textContent = fmtBdt(res.emi);
+  document.getElementById('calc-principal').textContent = fmtBdt(amt);
+  document.getElementById('calc-interest').textContent = fmtBdt(res.interest);
+  document.getElementById('calc-total').textContent = fmtBdt(res.total);
+
+  const circ = 2 * Math.PI * 56;
+  const pRatio = amt / Math.max(1, res.total);
+  document.getElementById('donut-interest').setAttribute('stroke-dasharray', `${circ} ${circ}`);
+  document.getElementById('donut-principal').setAttribute('stroke-dasharray', `${circ * pRatio} ${circ}`);
+  document.getElementById('donut-pct').textContent = Math.round(pRatio * 100) + '%';
+
+  if (state.showSchedule) {
+    const mr = rate / 12 / 100;
+    let bal = amt, rows = '';
+    for (let m = 1; m <= months; m++) {
+      const intr = Math.round(bal * mr);
+      const prin = m === months ? bal : Math.min(bal, Math.max(0, res.emi - intr));
+      bal = Math.max(0, bal - prin);
+      rows += `<tr><td class="num">${m}</td><td class="num">${fmtBdt(prin)}</td><td class="num" style="color:var(--gold)">${fmtBdt(intr)}</td><td class="num">${fmtBdt(bal)}</td></tr>`;
+    }
+    document.getElementById('schedule-body').innerHTML = rows;
+  }
+}
+function toggleSchedule() {
+  state.showSchedule = !state.showSchedule;
+  document.getElementById('schedule-wrap').style.display = state.showSchedule ? 'block' : 'none';
+  updateCalculator();
+}
+function applyFromCalculator() {
+  const amt = Number(document.getElementById('c-amount').value);
+  const months = Number(document.getElementById('c-tenure').value);
+  const cat = amt > 500000 ? 'BUSINESS' : amt <= 25000 ? 'EMERGENCY' : 'PERSONAL';
+  openApply(cat, amt, months);
+}
+
+/* Loans */
+function renderLoans() {
+  const chips = [{ id: 'ALL', label: 'সব' }, ...Object.entries(STATUS_LABELS).map(([id, label]) => ({ id, label }))];
+  document.getElementById('loans-filter-chips').innerHTML = chips.map(ch =>
+    `<button class="chip ${state.filter === ch.id ? 'active' : ''}" onclick="state.filter='${ch.id}';renderLoans()">${ch.label}</button>`
+  ).join('');
+
+  const q = document.getElementById('loans-search').value.trim().toLowerCase();
+  const list = loans.filter(l => {
+    const matchStatus = state.filter === 'ALL' || l.status === state.filter;
+    const matchQ = !q || l.applicantName.toLowerCase().includes(q) || l.trackingCode.toLowerCase().includes(q) || l.phoneNumber.includes(q);
+    return matchStatus && matchQ;
+  });
+  const el = document.getElementById('loans-list');
+  el.innerHTML = list.length ? list.map(loanCardHtml).join('') : `<div class="empty"><div style="font-size:32px;">📂</div><strong>এই বিভাগে কোনো লোন নেই</strong>নতুন লোন আবেদন তৈরি করুন অথবা অন্য ফিল্টার নির্বাচন করুন।</div>`;
+}
+
+function openLoanDetail(id) {
+  const l = loans.find(x => x.id === id); if (!l) return;
+  const cat = CATEGORIES[l.categoryId] || CATEGORIES.PERSONAL;
+  const rem = Math.max(0, l.totalPayable - l.paidAmount);
+  const pct = l.totalPayable > 0 ? Math.min(100, Math.round(l.paidAmount / l.totalPayable * 100)) : 0;
+  const defaultPay = Math.min(l.monthlyEmi, rem);
+  const reps = (l.repayments || []).map(r =>
+    `<div class="info-row"><span>${esc(r.method)} • ${esc(r.ref)}<br><small style="color:var(--muted)">${fmtDate(r.at)}</small></span><strong class="num" style="color:var(--primary)">${fmtBdt(r.amount)}</strong></div>`
+  ).join('') || `<p style="font-size:13px;color:var(--muted);">এখনও কোনো কিস্তি পরিশোধ করা হয়নি।</p>`;
+
+  document.getElementById('detail-modal-body').innerHTML = `
+    <div class="modal-head"><div><h3>লোনের বিস্তারিত</h3><small class="num" style="color:var(--muted)">${esc(l.trackingCode)}</small></div><button class="icon-btn" onclick="closeModal('detail-modal')">✕</button></div>
+    <div class="emi-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><span>${cat.title}</span><span class="badge badge-${l.status}">${STATUS_LABELS[l.status]}</span></div>
+      <div class="emi-big num" style="margin-top:6px;">${fmtBdt(l.loanAmount)}</div>
+      <div style="font-size:12.5px;opacity:0.9;">মাসিক কিস্তি ${fmtBdt(l.monthlyEmi)} • ${l.tenureMonths} মাস • ${l.annualRatePercent}%</div>
+      <div class="progress-wrap" style="background:rgba(255,255,255,0.25);"><div class="progress-bar" style="width:${pct}%;background:#E8BE52;"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;"><span>পরিশোধিত: ${fmtBdt(l.paidAmount)}</span><strong>বাকি: ${fmtBdt(rem)}</strong></div>
+    </div>
+
+    ${l.status === 'APPROVED' && rem > 0 ? `
+    <div class="card">
+      <div class="card-title">কিস্তি পরিশোধ যোগ করুন</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+        <input id="pay-amt" type="number" class="input num" value="${defaultPay}">
+        <select id="pay-method">${METHODS.map(m => `<option value="${m.id}" ${m.id===l.method?'selected':''}>${m.label}</option>`).join('')}</select>
+      </div>
+      <input id="pay-ref" type="text" class="input" placeholder="ট্রানজেকশন আইডি / নোট (ঐচ্ছিক)" style="margin-bottom:10px;">
+      <button class="btn btn-primary" onclick="recordPayment(${l.id})">✓ কিস্তি সংরক্ষণ করুন</button>
+    </div>` : ''}
+
+    <div class="card">
+      <div class="card-title">কোম্পানি রিভিউ</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-primary btn-sm" ${l.status==='APPROVED'||l.status==='PAID'?'disabled':''} onclick="setLoanStatus(${l.id},'APPROVED')">✓ অনুমোদন</button>
+        <button class="btn btn-danger-outline btn-sm" ${l.status==='REJECTED'||l.status==='PAID'?'disabled':''} onclick="setLoanStatus(${l.id},'REJECTED')">✕ বাতিল</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">আবেদনকারীর তথ্য</div>
+      <div class="info-row"><span class="info-lbl">নাম</span><span class="info-val">${esc(l.applicantName)}</span></div>
+      <div class="info-row"><span class="info-lbl">মোবাইল</span><span class="info-val num">${esc(l.phoneNumber)}</span></div>
+      <div class="info-row"><span class="info-lbl">NID</span><span class="info-val num">${esc(l.nidNumber)}</span></div>
+      <div class="info-row"><span class="info-lbl">পেশা</span><span class="info-val">${esc(l.occupation)}</span></div>
+      <div class="info-row"><span class="info-lbl">মাসিক আয়</span><span class="info-val num">${fmtBdt(l.monthlyIncome)}</span></div>
+      <div class="info-row"><span class="info-lbl">মাধ্যম</span><span class="info-val">${esc(l.method)} (${esc(l.account)})</span></div>
+      <div class="info-row"><span class="info-lbl">মোট পরিশোধযোগ্য</span><span class="info-val num">${fmtBdt(l.totalPayable)}</span></div>
+      <div class="info-row"><span class="info-lbl">তারিখ</span><span class="info-val">${fmtDate(l.createdAt)}</span></div>
+      ${l.documentUri ? `<img src="${l.documentUri}" style="width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin-top:10px;">` : ''}
+    </div>
+
+    <div class="card"><div class="card-title">পরিশোধের ইতিহাস</div>${reps}</div>
+    <button class="btn btn-danger" style="width:100%;" onclick="deleteLoan(${l.id})">🗑 আবেদনটি মুছে ফেলুন</button>
+  `;
+  document.getElementById('detail-modal').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function setLoanStatus(id, status) {
+  const l = loans.find(x => x.id === id); if (!l) return;
+  l.status = status; saveLoans();
+  toast(status === 'APPROVED' ? 'লোন আবেদনটি অনুমোদিত হয়েছে' : 'লোন আবেদনটি বাতিল করা হয়েছে');
+  openLoanDetail(id); renderHome(); renderLoans();
+}
+function recordPayment(id) {
+  const l = loans.find(x => x.id === id); if (!l) return;
+  const rem = Math.max(0, l.totalPayable - l.paidAmount);
+  const amt = Number(document.getElementById('pay-amt').value) || 0;
+  if (amt <= 0 || amt > rem + 1) { toast('সঠিক কিস্তির পরিমাণ লিখুন'); return; }
+  const applied = Math.min(amt, rem);
+  l.repayments = l.repayments || [];
+  l.repayments.unshift({ amount: applied, method: document.getElementById('pay-method').value, ref: document.getElementById('pay-ref').value.trim() || 'MANUAL', at: Date.now() });
+  l.paidAmount = Math.min(l.totalPayable, l.paidAmount + applied);
+  if (l.paidAmount >= l.totalPayable - 0.5) l.status = 'PAID';
+  saveLoans(); toast('কিস্তি পরিশোধ সফলভাবে সংরক্ষিত হয়েছে');
+  openLoanDetail(id); renderHome(); renderLoans();
+}
+function deleteLoan(id) {
+  if (!confirm('এই লোন আবেদনটি স্থায়ীভাবে মুছে ফেলবেন?')) return;
+  loans = loans.filter(x => x.id !== id); saveLoans();
+  closeModal('detail-modal'); toast('লোন আবেদনটি মুছে ফেলা হয়েছে');
+  renderHome(); renderLoans();
+}
+
+/* Company */
+function renderCompany() {
+  document.getElementById('comp-name').textContent = company.name;
+  document.getElementById('comp-tagline').textContent = company.tagline;
+  document.getElementById('comp-hotline').textContent = company.hotline;
+  document.getElementById('comp-email').textContent = company.email;
+  document.getElementById('comp-address').textContent = company.address;
+  document.getElementById('comp-hours').textContent = company.hours;
+  document.getElementById('call-link').href = 'tel:' + company.hotline.replace(/[^\d+]/g, '');
+  document.getElementById('email-link').href = 'mailto:' + company.email;
+  const ok = loans.filter(l => l.status === 'APPROVED' || l.status === 'PAID');
+  document.getElementById('cp-total').textContent = loans.length;
+  document.getElementById('cp-disbursed').textContent = fmtBdt(ok.reduce((s, l) => s + l.loanAmount, 0));
+  document.getElementById('cp-collected').textContent = fmtBdt(ok.reduce((s, l) => s + l.paidAmount, 0));
+  const theme = localStorage.getItem(STORAGE_KEYS.theme) || 'light';
+  document.getElementById('theme-light').classList.toggle('active', theme === 'light');
+  document.getElementById('theme-dark').classList.toggle('active', theme === 'dark');
+}
+function openCompanyEdit() {
+  document.getElementById('ce-name').value = company.name;
+  document.getElementById('ce-tagline').value = company.tagline;
+  document.getElementById('ce-hotline').value = company.hotline;
+  document.getElementById('ce-email').value = company.email;
+  document.getElementById('ce-address').value = company.address;
+  document.getElementById('ce-hours').value = company.hours;
+  document.getElementById('company-modal').classList.add('open');
+}
+function saveCompanyEdit() {
+  company = {
+    name: document.getElementById('ce-name').value.trim() || 'BD LOAN SITE',
+    tagline: document.getElementById('ce-tagline').value.trim() || 'সহজ ও স্বচ্ছ লোন ব্যবস্থাপনা',
+    hotline: document.getElementById('ce-hotline').value.trim(),
+    email: document.getElementById('ce-email').value.trim(),
+    address: document.getElementById('ce-address').value.trim(),
+    hours: document.getElementById('ce-hours').value.trim(),
+  };
+  saveCompany(); closeModal('company-modal'); toast('কোম্পানির তথ্য হালনাগাদ হয়েছে');
+  renderCompany(); renderHome();
+}
+function setTheme(theme) {
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem(STORAGE_KEYS.theme, theme);
+  renderCompany();
+}
+
+/* Init */
+setTheme(localStorage.getItem(STORAGE_KEYS.theme) || 'light');
+renderHome();
+renderApplyControls();
+updateCalculator();
+</script>
+</body>
+</html>

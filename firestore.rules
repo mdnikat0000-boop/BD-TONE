@@ -1,0 +1,196 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidCategory(categoryId) {
+      return categoryId in ['PERSONAL', 'BUSINESS', 'EMERGENCY', 'EDUCATION'];
+    }
+
+    function isValidStatus(statusId) {
+      return statusId in ['PENDING', 'APPROVED', 'PAID', 'REJECTED'];
+    }
+
+    function isValidMethod(methodId) {
+      return methodId in ['BKASH', 'NAGAD', 'ROCKET', 'BANK', 'CASH'];
+    }
+
+    function isValidLoanRecord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.trackingCode is string && data.trackingCode.size() >= 1 && data.trackingCode.size() <= 40 &&
+             data.categoryId is string && isValidCategory(data.categoryId) &&
+             data.applicantName is string && data.applicantName.size() >= 2 && data.applicantName.size() <= 120 &&
+             data.phoneNumber is string && data.phoneNumber.size() >= 7 && data.phoneNumber.size() <= 20 &&
+             data.nidNumber is string && data.nidNumber.size() >= 10 && data.nidNumber.size() <= 20 &&
+             data.occupation is string && data.occupation.size() <= 120 &&
+             data.monthlyIncome is number && data.monthlyIncome >= 0 && data.monthlyIncome <= 1000000000 &&
+             data.address is string && data.address.size() >= 4 && data.address.size() <= 300 &&
+             data.loanAmount is number && data.loanAmount > 0 && data.loanAmount <= 100000000 &&
+             data.tenureMonths is int && data.tenureMonths >= 1 && data.tenureMonths <= 60 &&
+             data.annualRatePercent is number && data.annualRatePercent >= 0 && data.annualRatePercent <= 100 &&
+             data.processingFee is number && data.processingFee >= 0 && data.processingFee <= 10000000 &&
+             data.monthlyEmi is number && data.monthlyEmi >= 0 && data.monthlyEmi <= 100000000 &&
+             data.totalInterest is number && data.totalInterest >= 0 && data.totalInterest <= 500000000 &&
+             data.totalPayable is number && data.totalPayable >= 0 && data.totalPayable <= 600000000 &&
+             data.paidAmount is number && data.paidAmount >= 0 && data.paidAmount <= 600000000 &&
+             data.disbursementMethodId is string && isValidMethod(data.disbursementMethodId) &&
+             data.disbursementAccount is string && data.disbursementAccount.size() >= 4 && data.disbursementAccount.size() <= 120 &&
+             data.purpose is string && data.purpose.size() <= 300 &&
+             (!('documentUri' in data) || (data.documentUri is string && data.documentUri.size() <= 1000)) &&
+             data.statusId is string && isValidStatus(data.statusId) &&
+             data.reviewNote is string && data.reviewNote.size() <= 500 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidRepaymentRecord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.amount is number && data.amount > 0 && data.amount <= 600000000 &&
+             data.methodId is string && isValidMethod(data.methodId) &&
+             data.referenceId is string && data.referenceId.size() <= 100 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    function isValidCompanyProfile(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.companyName is string && data.companyName.size() >= 1 && data.companyName.size() <= 120 &&
+             data.tagline is string && data.tagline.size() <= 200 &&
+             data.hotline is string && data.hotline.size() <= 40 &&
+             data.email is string && data.email.size() <= 120 &&
+             data.officeAddress is string && data.officeAddress.size() <= 300 &&
+             data.businessHours is string && data.businessHours.size() <= 150 &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    // User-scoped loan applications
+    match /users/{userId}/loans/{loanId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(loanId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(loanId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'trackingCode', 'categoryId', 'applicantName',
+                         'phoneNumber', 'nidNumber', 'occupation', 'monthlyIncome',
+                         'address', 'loanAmount', 'tenureMonths', 'annualRatePercent',
+                         'processingFee', 'monthlyEmi', 'totalInterest', 'totalPayable',
+                         'paidAmount', 'disbursementMethodId', 'disbursementAccount',
+                         'purpose', 'statusId', 'reviewNote', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'trackingCode', 'categoryId', 'applicantName',
+                         'phoneNumber', 'nidNumber', 'occupation', 'monthlyIncome',
+                         'address', 'loanAmount', 'tenureMonths', 'annualRatePercent',
+                         'processingFee', 'monthlyEmi', 'totalInterest', 'totalPayable',
+                         'paidAmount', 'disbursementMethodId', 'disbursementAccount',
+                         'purpose', 'documentUri', 'statusId', 'reviewNote',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt <= request.time &&
+                       incoming().paidAmount == 0 &&
+                       incoming().statusId == 'PENDING' &&
+                       isValidLoanRecord(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(loanId) &&
+                       isValidLoanRecord(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         // Action 1: Review status transition (blocked once PAID)
+                         (
+                           existing().statusId != 'PAID' &&
+                           incoming().statusId in ['PENDING', 'APPROVED', 'REJECTED', 'PAID'] &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['statusId', 'reviewNote', 'updatedAt'])
+                         ) ||
+                         // Action 2: Record repayment progress (only on APPROVED loans, non-decreasing paidAmount)
+                         (
+                           existing().statusId == 'APPROVED' &&
+                           incoming().paidAmount >= existing().paidAmount &&
+                           incoming().statusId in ['APPROVED', 'PAID'] &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['paidAmount', 'statusId', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(loanId);
+
+      // Installment repayments subcollection (userId denormalized for flat evaluation)
+      match /repayments/{repaymentId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(repaymentId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(loanId) &&
+                         isValidId(repaymentId) &&
+                         incoming().keys().hasAll(['userId', 'amount', 'methodId', 'referenceId', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'amount', 'methodId', 'referenceId', 'createdAt']) &&
+                         isValidRepaymentRecord(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(repaymentId);
+      }
+    }
+
+    // User-scoped company profile settings
+    match /users/{userId}/settings/{settingId} {
+      allow list: if false;
+      allow get: if isOwner(userId) && settingId == 'company';
+
+      allow create: if isOwner(userId) &&
+                       settingId == 'company' &&
+                       incoming().keys().hasAll([
+                         'userId', 'companyName', 'tagline', 'hotline',
+                         'email', 'officeAddress', 'businessHours', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'companyName', 'tagline', 'hotline',
+                         'email', 'officeAddress', 'businessHours', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt <= request.time &&
+                       isValidCompanyProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       settingId == 'company' &&
+                       isValidCompanyProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'companyName', 'tagline', 'hotline', 'email',
+                         'officeAddress', 'businessHours', 'updatedAt'
+                       ]);
+
+      allow delete: if false;
+    }
+  }
+}

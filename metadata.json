@@ -1,0 +1,8 @@
+{
+  "name": "Remix BD Loan Site",
+  "description": "BD Loan Site — আপনার কোম্পানির জন্য লোন আবেদন, ইএমআই হিসাব এবং কিস্তি ট্র্যাকিং অ্যাপ।",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
